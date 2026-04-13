@@ -1,0 +1,29 @@
+# Binaries
+krakend-local-proxy
+krakend-proxy
+
+# Build output
+dist/
+bin/
+
+# Go test cache & coverage
+*.test
+*.out
+coverage.html
+
+# macOS
+.DS_Store
+
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Local workspace config (may contain internal URLs)
+workspaces.yaml
