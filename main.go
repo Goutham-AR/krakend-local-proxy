@@ -58,6 +58,8 @@ while everything else is proxied to the upstream dev environment.`,
 	root.Flags().StringVar(&flagLogLevel, "log-level", "info", "Log level: debug, info, warn, error")
 	root.Flags().BoolVar(&flagWatch, "watch", false, "Watch config files and reload on change")
 
+	root.AddCommand(newResolveCmd())
+
 	if err := root.Execute(); err != nil {
 		os.Exit(1)
 	}
