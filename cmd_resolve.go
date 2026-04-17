@@ -6,6 +6,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"github.com/rs/zerolog"
 	"github.com/spf13/cobra"
 
 	"krakend-local-proxy/internal/config"
@@ -35,6 +36,7 @@ Examples:
   krakend-local-proxy resolve /data-platform/jobs/123 --workspaces ./workspaces.yaml`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			zerolog.SetGlobalLevel(zerolog.ErrorLevel)
 			input := args[0]
 
 			// Load workspaces.

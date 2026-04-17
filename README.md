@@ -130,6 +130,8 @@ krakend-local-proxy \
 
 ## CLI Reference
 
+### `krakend-local-proxy` (default — start proxy)
+
 ```
 krakend-local-proxy [flags]
 
@@ -150,6 +152,47 @@ Flags:
 ```
 
 When `--workspaces` is provided, `--config` and `--prefix` are ignored.
+
+### `krakend-local-proxy resolve` — resolve a gateway path to its downstream URL
+
+Look up a KrakenD gateway path and print the matching downstream service URL(s).
+Useful when you need to know what service backs a given route, or to verify path parameters before debugging.
+
+```
+krakend-local-proxy resolve <gateway-path> [flags]
+
+Flags:
+  -m, --method string      Filter by HTTP method (GET, POST, PUT, DELETE, PATCH)
+  --workspaces string      Path to workspaces.yaml (multi-workspace mode)
+  --config string          Path to services directory (single-workspace mode, default: "./services")
+  --prefix string          Gateway path prefix (single-workspace mode, default: "/fms")
+```
+
+**Examples:**
+
+```bash
+# Resolve all methods for a path (multi-workspace)
+krakend-local-proxy resolve /fms/billing/v1/periods --workspaces ./workspaces.yaml
+
+# Filter by method
+krakend-local-proxy resolve /fms/billing/v1/periods --method GET --workspaces ./workspaces.yaml
+
+# Concrete path matched against a parameterised pattern
+# /fms/billing/v1/periods/abc-123 matches /fms/billing/v1/periods/{id}
+krakend-local-proxy resolve /fms/billing/v1/periods/abc-123 --workspaces ./workspaces.yaml
+
+# Single-workspace mode
+krakend-local-proxy resolve /fms/billing/v1/periods --config ../fms/services --prefix /fms
+```
+
+**Sample output:**
+
+```
+METHOD  GATEWAY PATH               DOWNSTREAM URL                                              SERVICE       VERSION  WORKSPACE
+──────  ────────────               ──────────────                                              ───────       ───────  ─────────
+GET     /fms/billing/v1/periods    https://dev-billing-api.app.fintech.com/api/v1/periods      billing-apis  v1       fms
+POST    /fms/billing/v1/periods    https://dev-billing-api.app.fintech.com/api/v1/periods      billing-apis  v1       fms
+```
 
 ### Override Scoping
 
@@ -297,7 +340,12 @@ The downstream dev service is not reachable. Use `--override` to point those rou
 
 ### 404 on a route that should exist
 
-Run with `--dry-run` to check that the route is registered:
+Use `resolve` to check if the route is registered and what it maps to:
+```bash
+krakend-local-proxy resolve /fms/billing/v1/periods --workspaces ./workspaces.yaml
+```
+
+Or use `--dry-run` to see the full route table:
 ```bash
 krakend-local-proxy --workspaces ./workspaces.yaml --dry-run | grep "billing/periods"
 ```
